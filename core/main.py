@@ -1,5 +1,13 @@
 import time
 
+#dictionaries of test presets
+sweet_basil = {
+    "soil_moisture_target": 0.5, # 50%
+    "air_temp_target": 25, #25 DEGREES CELSIUS
+    "soil_temp_target": 26, #26 DEGREES CELSIUS
+    "light_level_target": 30000, #30000 LUX
+}
+
 SoilMoistureSensor = 0.2
 # int(input(SoilMoistureSensor))
 
@@ -9,7 +17,7 @@ AirTempSensor = 0
 SoilMoistureSensorTarget = 0.5
 AirTempSensorTarget  = 20
 
-def estimate_sprinkle_amount(input_data, target, context={}):
+def estimate_sprinkle_amount(input_data, target, context=None):
     return target - input_data
 
 def sprinkle(input_data, target):
