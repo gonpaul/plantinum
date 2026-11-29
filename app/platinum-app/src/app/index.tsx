@@ -3,11 +3,24 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BrandHeader } from '@/components/brand-header';
-import { SeedTray } from '@/components/seed-tray';
+import { SeedTrayScene } from '@/components/scene/seed-tray-scene';
+import type { SceneState } from '@/components/scene/use-scene-animations';
 import { Font, Palette, Radius } from '@/constants/palette';
 import { KIT } from '@/data/kit';
 
 // Entry screen. Shown on first launch; later this will be gated by local storage.
+// Fixed scene state for the welcome illustration: LED on, pump and heater off, vent closed.
+const WELCOME_STATE: SceneState = {
+  waterLevel: 0.76,
+  pumpOn: false,
+  ledOn: true,
+  ledIntensity: 0.8,
+  ledColor: '#C9B8FF',
+  heatingOn: false,
+  ventOpen: false,
+  growth: 0.8,
+};
+
 export default function WelcomeScreen() {
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -24,7 +37,7 @@ export default function WelcomeScreen() {
         </Text>
 
         <View style={styles.hero}>
-          <SeedTray />
+          <SeedTrayScene state={WELCOME_STATE} />
         </View>
 
         <View style={styles.stats}>
