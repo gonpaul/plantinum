@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -10,6 +10,24 @@ import type { SceneState } from '@/components/scene/use-scene-animations';
 import { Font, Palette, Radius } from '@/constants/palette';
 import { AUTOPILOT, KIT, SENSOR_IDS, type SensorId } from '@/data/kit';
 import { formatValue, useSimulatedReadings } from '@/hooks/use-simulated-readings';
+
+// Seconds since the simulation started (screen mounted). Ticks once per second.
+function useElapsedSeconds() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, []);
+  return seconds;
+}
+
+function formatElapsed(total: number) {
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+}
 
 type Tab = 'Main' | 'History' | 'Presets';
 const TABS: Tab[] = ['Main', 'History', 'Presets'];
@@ -32,6 +50,7 @@ function toSceneState(r: ReturnType<typeof useSimulatedReadings>): SceneState {
 export default function MainScreen() {
   const [tab, setTab] = useState<Tab>('Main');
   const readings = useSimulatedReadings();
+  const elapsed = useElapsedSeconds();
   const sceneState = toSceneState(readings);
 
   const grid = SENSOR_IDS.filter((id) => id !== 'waterLevel');
@@ -64,7 +83,7 @@ export default function MainScreen() {
             </View>
 
             <View style={styles.statusPill}>
-              <Text style={styles.statusText}>Growing steadily</Text>
+              <Text style={styles.statusText}>Running · {formatElapsed(elapsed)}</Text>
               <Text style={styles.statusTag}>SIMULATION</Text>
             </View>
 

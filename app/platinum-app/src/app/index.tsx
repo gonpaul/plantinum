@@ -37,7 +37,7 @@ export default function WelcomeScreen() {
         </Text>
 
         <View style={styles.hero}>
-          <SeedTrayScene state={WELCOME_STATE} />
+          <SeedTrayScene state={WELCOME_STATE} variant="home" />
         </View>
 
         <View style={styles.stats}>
