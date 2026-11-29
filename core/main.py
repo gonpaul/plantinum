@@ -9,7 +9,7 @@ AirTempSensor = 0
 SoilMoistureSensorTarget = 0.5
 AirTempSensorTarget  = 20
 
-def estimate_sprinkle_amount(input_data, target, context):
+def estimate_sprinkle_amount(input_data, target, context={}):
     return target - input_data
 
 def sprinkle(input_data, target):
@@ -38,8 +38,8 @@ def heat(input_data, target):
 
     
 actions = {
-    'sprinkle': lambda x: sprinkle(x),
-    'heat': lambda x: heat(x)
+    'sprinkle': lambda x, y: sprinkle(x, y),
+    'heat': lambda x, y: heat(x, y)
 }
 
 def handleSoilMoisture(input_data, target):
