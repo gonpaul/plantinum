@@ -1,4 +1,6 @@
+import datetime
 import random
+import time
 
 TrayState = {
     'soil_moisture': 50 
@@ -71,7 +73,7 @@ class TrayState:
     
 var = TrayState()
 
-print(var)
+print(var.as_dict())
 print(var.__str__())
 
 '''
@@ -94,10 +96,6 @@ print(my_int)
 # initial_tray_state = TrayState(air_temp=30)
 '''    
 
-initial_tray_state = TrayState()
-print(initial_tray_state.soil_moisture)
-print(initial_tray_state.air_temp)
-
 presets = {
     "sweet_basil": {
         "soil_moisture_target": 0.5,   # 50%
@@ -107,16 +105,78 @@ presets = {
     }
 }
 
+
+# it should manage the operation of our tray
+# based on the data stream of our sensors
+# it means that every now and then it should
+# run the if conditions for each sensor
+# emit events if any actuator change should be done
+# control the actuators
+
+# implement checking if conditions
+# come up with events and implement actuator controls 
 class Controller:
     def __init__(
             self, 
-            i_state=TrayState().__str__(), 
+            i_state=TrayState(), 
             preset=presets["sweet_basil"]):
         self.state = i_state
         self.preset = preset
+        self.events = []
+        print(self.preset)
+        
+    # what if conditions we need
+    # compute difference between sensor data and target data at eact t
+    # checks in 1 s intervals
+    # actuators to control: led strip, heater mat, water pump and vent window
+    # events: water pump (on with quantity, off) 
+    # and vent window (on with temp/off),
+    # led strip (on with intensity, off), heater mat(on with temp, off)
+    # Example: heater_mat event triggers -> heater_mat_handler()
+    
+    # Listen for changes -> emit events -> handle actuator controls based on
+    # events
+    events = {
+        'air_temp'
+    }
+
+    def listen(self):
+        '''
+        Purpose: update the event list
+        '''
+        while True:
+            now = datetime.datetime.now()
+            t = now.strftime("%I:%M:%S %p")
+            print(t)  # Example output: 07:15:30 PM
+
+            #### Lister for air temp
+
+            print(f'\nChecking air temp (run time={t}) ')
+            print(f'state temp = {self.state.air_temp}')
+            print(f'target temp = {self.preset['air_temp_target']}')
+            
+            dif = self.preset['air_temp_target'] - self.state.air_temp
+            print(f'dif = {dif}')
+            
+            dif_percentage = (abs(dif)/self.state.air_temp * 100)
+            
+            print(f'dif/target air temp = {dif_percentage:.2f} %')
+            if dif_percentage > 10:
+                print(f'add an event to control air temp')
+                # we need a list of events
+                self.events.append('vent_window')
+                
+            
+            time.sleep(1)
+
+initial_tray_state = TrayState()
+print(initial_tray_state.soil_moisture)
+print(initial_tray_state.air_temp)
+
 
 controller = Controller(initial_tray_state, presets["sweet_basil"])
 print(f'Controller preset: {controller.preset}')
 print(f'Controller state: {controller.state}')
 print(f'Controller state soil_moisture data: {controller.state.soil_moisture}')
 
+controller.listen()
