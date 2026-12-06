@@ -4,6 +4,7 @@ import time
 
 class TrayState:
     ml_per_full_saturation = 500 #change depending on maximum water capacity of pot this is just a placeholder rn
+    max_lamp_lux = 40000 #change depending on maximum lux output of lamp this is just a placeholder right now
 
     def __init__(self, soil_moisture=0.5, soil_temp=18.0, air_temp=18.0,
                  humidity=60.0, water_level=100.0, light_level=0.0):
@@ -66,8 +67,8 @@ class TrayState:
         }
     
     # private - only possible to be accessed inside the class
-    def __str__(self):
-        return 'hello, this is tray'
+    # def __str__(self):
+    #     return 'hello, this is tray'
     
 # var = TrayState()
 
@@ -119,13 +120,14 @@ class Controller:
     def __init__(
             self, 
             i_state=TrayState(), 
-            preset=presets["sweet_basil"]):
+            preset=presets["sweet_basil"],):
         self.state = i_state
         self.preset = preset
+        self.lighting_deadband = self.preset['light_level_target'] * 0.15
+
         # may use it later for cleaner code
         # self.events = []
         # print(self.preset)
-        
     # what if conditions we need
     # compute difference between sensor data and target data at eact t
     # checks in 1 s intervals
@@ -148,6 +150,53 @@ class Controller:
     #     self.state.soil_moisture = min(1.0, self.state.soil_moisture + delta_moisture)
     #     self.state.pump_on = False
     #     print(f'NEW SOIL_MOISTURE DATA AFTER PUMPING: {self.state.soil_moisture}')
+
+    def apply_light(self, lux_adjustment):
+        old_intensity = self.state.light_intensity
+        old_lux = self.state.light_level
+
+        # convert the needed lux change into a percentage of max_lamp_lux
+        delta_intensity = (lux_adjustment / self.state.max_lamp_lux) * 100.0
+
+        new_intensity = max(0.0, min(100.0, old_intensity + delta_intensity))
+        self.state.light_intensity = round(new_intensity, 1)
+        self.state.light_on = self.state.light_intensity > 0.0
+
+        # calculate the actual lux applied based on the new intensity and max_lamp_lux
+        actual_lux_change = ((self.state.light_intensity - old_intensity) / 100.0) * self.state.max_lamp_lux
+        self.state.light_level = round(max(0.0, old_lux + actual_lux_change), 2)
+
+        print(f"LIGHT CHANGED BY: {actual_lux_change:+.1f} lux ({old_intensity}% -> {self.state.light_intensity}%)")
+        print(f"NEW LIGHT_LEVEL DATA AFTER ADJUSTMENT: {self.state.light_level} lux")
+
+    def light_handler(self):
+        def estimate_light_amount(input_data, target):
+            deficit = target - input_data
+
+            if abs(deficit) <= self.lighting_deadband: #prevents flickering when within deadband range
+                return 0.0
+
+            return round(deficit, 1)
+
+        print('Light Handler\n')
+        estimate = estimate_light_amount(
+            self.state.light_level,
+            self.preset['light_level_target']
+        )
+
+        if estimate == 0:
+            print("Light level is within deadband range. Holding current intensity.")
+            print('-' * 70)
+            return
+
+        if estimate > 0:
+            print(f"Light deficit of {estimate} lux. Increasing intensity...")
+        else:
+            print(f"Light excess of {abs(estimate)} lux. Dimming intensity...")
+
+        self.apply_light(estimate)
+        print('-' * 70)
+
     
     def apply_water(self, volume_ml):
         # cap delivery at what's actually left in the reservoir
@@ -211,8 +260,10 @@ class Controller:
         # self.state.soil_temp += (self.air_temp - self.soil_temp) * 0.1 * dt
         # self.state.air_temp += (18.0 - self.air_temp) * 0.05 * dt  # drifts to room ambient
         # self.state.humidity += (50.0 - self.humidity) * 0.03 * dt
-        # self.state.light_level = self.light_intensity if self.light_on else 0.0
-        print(f'new value for soil_moisture: {self.state.soil_moisture:.2f}')
+        self.state.light_level = max(0.0, self.state.light_level + random.uniform(-2500, 2500) * dt)
+        print(f'New value for soil_moisture: {self.state.soil_moisture:.2f}')
+        print(f'New value for light_level: {self.state.light_level:.2f}')
+        print('-' * 70)
         
     
     def run(self):
@@ -225,7 +276,7 @@ class Controller:
             self.pump_handler()
             # self.vent_handler()
             # self.heat_handler()
-            # self.light_handler()
+            self.light_handler()
             
             print('JIIGGLE TIME')
             self.jiggle()
