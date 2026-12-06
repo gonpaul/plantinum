@@ -270,6 +270,5 @@ controller = Controller(initial_tray_state, presets["sweet_basil"])
 # print(f'Controller preset: {controller.preset}')
 # print(f'Controller state: {controller.state}')
 # print(f'Controller state soil_moisture data: {controller.state.soil_moisture}')
-
 # controller.listen()
 controller.run()
