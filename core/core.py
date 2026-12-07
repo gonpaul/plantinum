@@ -70,31 +70,6 @@ class TrayState:
     # def __str__(self):
     #     return 'hello, this is tray'
     
-# var = TrayState()
-
-# print(var.as_dict())
-# print(var.__str__())
-
-'''
-# user uses class
-var = TrayState()
-
-print(var.__str__())
-
-l = [1, 2, 3]
-print(l)
-# print(l.__str__())
-
-my_set = set(hello='hello')
-print(my_set)
-my_int = int(3)
-print(my_int)
-
-# user accesses our app
-
-# initial_tray_state = TrayState(air_temp=30)
-'''    
-
 presets = {
     "sweet_basil": {
         "soil_moisture_target": 0.5,   # 50%
@@ -139,17 +114,11 @@ class Controller:
     
     # Listen for changes -> emit events -> handle actuator controls based on
     # events
-    events = {
-        'air_temp'
-    }
+    # events = {
+    #     'air_temp'
+    # }
 
-    # def apply_water(self, volume_ml):
-    #     self.state.pump_on = True
-    #     # NOTE: add control of a simulated pump in react native 
-    #     delta_moisture = volume_ml / self.state.ml_per_full_saturation
-    #     self.state.soil_moisture = min(1.0, self.state.soil_moisture + delta_moisture)
-    #     self.state.pump_on = False
-    #     print(f'NEW SOIL_MOISTURE DATA AFTER PUMPING: {self.state.soil_moisture}')
+    # NOTE: add control of a simulated pump in react native 
 
     def apply_light(self, lux_adjustment):
         old_intensity = self.state.light_intensity
@@ -173,7 +142,8 @@ class Controller:
         def estimate_light_amount(input_data, target):
             deficit = target - input_data
 
-            if abs(deficit) <= self.lighting_deadband: #prevents flickering when within deadband range
+            # prevents flickering when within deadband range
+            if abs(deficit) <= self.lighting_deadband: 
                 return 0.0
 
             return round(deficit, 1)
@@ -282,36 +252,6 @@ class Controller:
             self.jiggle()
             time.sleep(1)
             
-
-    # def listen(self):
-    #     '''
-    #     Purpose: update the event list
-    #     '''
-    #     while True:
-    #         now = datetime.datetime.now()
-    #         t = now.strftime("%I:%M:%S %p")
-    #         print(t)  # Example output: 07:15:30 PM
-
-    #         #### Lister for air temp
-
-    #         print(f'\nChecking air temp (run time={t}) ')
-    #         print(f'state temp = {self.state.air_temp}')
-    #         print(f'target temp = {self.preset['air_temp_target']}')
-            
-    #         dif = self.preset['air_temp_target'] - self.state.air_temp
-    #         print(f'dif = {dif}')
-            
-    #         dif_percentage = (abs(dif)/self.state.air_temp * 100)
-            
-    #         print(f'dif/target air temp = {dif_percentage:.2f} %')
-    #         if dif_percentage > 10:
-    #             print(f'add an event to control air temp')
-    #             # we need a list of events
-    #             # self.events.append('vent_window')
-                
-            
-    #         time.sleep(1)
-
 initial_tray_state = TrayState()
 # print(initial_tray_state.soil_moisture)
 # print(initial_tray_state.air_temp)
