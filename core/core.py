@@ -222,6 +222,20 @@ class Controller:
         
         print('-' * 70)
         
+    temp_tolerance = 2  # °C, add under moisture_tolerance
+
+    def vent_handler(self):
+        diff = self.state.air_temp - self.preset['air_temp_target']
+
+        if diff > self.temp_tolerance:
+            self.state.vent_open = True
+            self.state.air_temp -= diff * 0.3   # vent cools the box
+            print(f"Vent OPEN, cooling by {diff * 0.3:.1f} C")
+        else:
+            self.state.vent_open = False
+            print("Vent CLOSED")
+
+
     def jiggle(self, dt = 1):
         # times to apply change
         # Passive drift
